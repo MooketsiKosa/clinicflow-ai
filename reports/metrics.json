@@ -1,0 +1,91 @@
+{
+  "model_version": "0.1.0",
+  "demand": {
+    "Seasonal naive (baseline)": {
+      "n": 1701,
+      "mae": 5.290417401528512,
+      "rmse": 7.436622282328022,
+      "bias": -0.26866549088771313
+    },
+    "Ridge regression": {
+      "n": 1701,
+      "mae": 3.840683208636785,
+      "rmse": 5.002851336018533,
+      "bias": -0.04973210292735152
+    },
+    "Gradient boosting (final)": {
+      "n": 1701,
+      "mae": 3.457627482896545,
+      "rmse": 4.665974556528655,
+      "bias": -0.14267716741157044
+    },
+    "interval_80_coverage": 0.739564961787184
+  },
+  "wait": {
+    "Seasonal naive (baseline)": {
+      "n": 1698,
+      "mae": 12.974941107184922,
+      "rmse": 23.131738091333098,
+      "bias": -0.8409599528857481
+    },
+    "Ridge regression": {
+      "n": 1698,
+      "mae": 10.20456691391529,
+      "rmse": 16.802003851560187,
+      "bias": -1.3114009985657729
+    },
+    "Gradient boosting (final)": {
+      "n": 1698,
+      "mae": 9.026208705764954,
+      "rmse": 16.299577244857602,
+      "bias": -1.6307849719116145
+    },
+    "interval_80_coverage": 0.7249705535924618
+  },
+  "alerts": {
+    "Seasonal naive (baseline)": {
+      "tp": 22,
+      "fp": 189,
+      "fn": 60,
+      "tn": 1427,
+      "precision": 0.10426540284360189,
+      "recall": 0.2682926829268293,
+      "f1": 0.15017064846416384,
+      "prevalence": 0.048292108362779744,
+      "cutoff_minutes": 40.0
+    },
+    "Ridge regression": {
+      "tp": 35,
+      "fp": 44,
+      "fn": 47,
+      "tn": 1572,
+      "precision": 0.4430379746835443,
+      "recall": 0.4268292682926829,
+      "f1": 0.43478260869565216,
+      "prevalence": 0.048292108362779744,
+      "cutoff_minutes": 50.0
+    },
+    "Gradient boosting (final)": {
+      "tp": 27,
+      "fp": 41,
+      "fn": 55,
+      "tn": 1575,
+      "precision": 0.39705882352941174,
+      "recall": 0.32926829268292684,
+      "f1": 0.36,
+      "prevalence": 0.048292108362779744,
+      "cutoff_minutes": 45.0
+    },
+    "Gradient boosting upper-bound rule": {
+      "tp": 46,
+      "fp": 101,
+      "fn": 36,
+      "tn": 1515,
+      "precision": 0.3129251700680272,
+      "recall": 0.5609756097560976,
+      "f1": 0.4017467248908297,
+      "prevalence": 0.048292108362779744,
+      "rule": "upper (90%) bound of predicted wait >= 60 min"
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "model_version": "0.1.0",
+  "created_at_utc": "2026-12-18T12:34:00+00:00",
+  "data_source": "synthetic",
+  "seed": 42,
+  "raw_data_sha256": "64dd70bd5a4ac805ceba2f17e39ce52d32cab4a194853ff508657de4fa91bce1",
+  "periods": {
+    "train": [
+      "2024-01-29",
+      "2025-06-30"
+    ],
+    "validation": [
+      "2025-07-01",
+      "2025-09-30"
+    ],
+    "test": [
+      "2025-10-01",
+      "2025-12-31"
+    ],
+    "rows": {
+      "train": 9531,
+      "validation": 1755,
+      "test": 1701
+    }
+  },
+  "features": [
+    "clinic_code",
+    "hour",
+    "dow",
+    "month",
+    "day_of_month",
+    "is_month_start_window",
+    "is_day_after_holiday",
+    "planned_staff",
+    "rain_forecast_mm",
+    "arrivals_lag_24",
+    "arrivals_lag_168",
+    "arrivals_lag_336",
+    "arrivals_lag_504",
+    "arrivals_mean_same_dow_3w",
+    "wait_lag_24",
+    "wait_lag_168",
+    "wait_mean_same_dow_3w",
+    "last_open_day_total",
+    "last_open_day_mean_wait"
+  ],
+  "hyperparameters": {
+    "demand": {
+      "learning_rate": 0.1,
+      "max_depth": 4,
+      "max_iter": 200
+    },
+    "wait": {
+      "learning_rate": 0.05,
+      "max_depth": 6,
+      "max_iter": 300
+    }
+  },
+  "tuning_log": {
+    "demand": [
+      {
+        "params": {
+          "learning_rate": 0.05,
+          "max_depth": 4,
+          "max_iter": 300
+        },
+        "val_mae": 3.9645667509765867
+      },
+      {
+        "params": {
+          "learning_rate": 0.05,
+          "max_depth": 6,
+          "max_iter": 300
+        },
+        "val_mae": 3.980422431632519
+      },
+      {
+        "params": {
+          "learning_rate": 0.1,
+          "max_depth": 4,
+          "max_iter": 200
+        },
+        "val_mae": 3.953265953614528
+      }
+    ],
+    "wait": [
+      {
+        "params": {
+          "learning_rate": 0.05,
+          "max_depth": 4,
+          "max_iter": 300
+        },
+        "val_mae": 14.74784321666533
+      },
+      {
+        "params": {
+          "learning_rate": 0.05,
+          "max_depth": 6,
+          "max_iter": 300
+        },
+        "val_mae": 14.260175602674899
+      },
+      {
+        "params": {
+          "learning_rate": 0.1,
+          "max_depth": 4,
+          "max_iter": 200
+        },
+        "val_mae": 14.577324492673027
+      }
+    ]
+  },
+  "high_wait_minutes": 60.0,
+  "alert_cutoff_minutes": 45.0,
+  "wait_monotonic_constraint": {
+    "planned_staff": "non-increasing"
+  },
+  "versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  }
+}

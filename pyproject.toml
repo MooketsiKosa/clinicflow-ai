@@ -1,0 +1,18 @@
+[project]
+name = "clinicflow"
+version = "0.1.0"
+description = "Clinic demand and waiting-time forecasting (synthetic data portfolio project)"
+requires-python = ">=3.11"
+dependencies = [
+  "pandas", "numpy", "scikit-learn", "joblib", "matplotlib", "fastapi", "uvicorn", "httpx",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

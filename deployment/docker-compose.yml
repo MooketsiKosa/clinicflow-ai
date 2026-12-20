@@ -1,0 +1,10 @@
+services:
+  api:
+    build:
+      context: ..
+    ports:
+      - "8000:8000"
+    environment:
+      CLINICFLOW_ARTIFACT_DIR: /app/models/artifacts
+      CLINICFLOW_CLEAN_PATH: /app/data/processed/hourly_visits_clean.csv
+      CLINICFLOW_REPORT_DIR: /app/reports
