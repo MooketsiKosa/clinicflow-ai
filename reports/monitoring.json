@@ -1,14 +1,14 @@
 {
   "window_days": 28,
   "psi": {
-    "arrivals": 0.05910103399658617,
-    "avg_wait_minutes": 0.14057910285217404,
-    "planned_staff": 0.04773916375340266,
-    "rain_forecast_mm": 0.898987172121669
+    "arrivals": 0.06732183096611719,
+    "avg_wait_minutes": 0.0805595269454586,
+    "planned_staff": 0.06809392931838533,
+    "rain_forecast_mm": 1.5199269363562047
   },
   "flag": {
     "arrivals": "stable",
-    "avg_wait_minutes": "moderate",
+    "avg_wait_minutes": "stable",
     "planned_staff": "stable",
     "rain_forecast_mm": "major"
   }

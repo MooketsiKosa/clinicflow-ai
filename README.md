@@ -18,7 +18,7 @@ Public clinics in South Africa often face long queues, and rosters are set befor
 | FastAPI service | `api/` |
 | Dashboard | `frontend/index.html` (served at `/`) |
 | Drift check (PSI) | `src/clinicflow/monitoring.py` |
-| Tests (20) incl. a leakage test | `tests/` |
+| Tests (21) incl. a leakage test | `tests/` |
 | Docker, Compose, CI | `Dockerfile`, `deployment/`, `.github/workflows/ci.yml` |
 
 ## Quick start
@@ -28,7 +28,7 @@ pip install -r requirements.txt
 export PYTHONPATH=src            # Windows PowerShell: $env:PYTHONPATH="src"
 
 python -m clinicflow.pipeline    # generate data -> validate -> features -> train -> evaluate
-python -m pytest -q              # 20 tests
+python -m pytest -q              # 21 tests
 uvicorn api.main:app --reload    # open http://127.0.0.1:8000
 ```
 Docker: `docker compose -f deployment/docker-compose.yml up --build` (the image generates data and trains at build time). *The Dockerfile and Compose file were written but not built in the authoring environment, so test them once locally.*
@@ -36,20 +36,20 @@ Docker: `docker compose -f deployment/docker-compose.yml up --build` (the image 
 ## Forecasting setup
 At the end of day D-1, predict every open hour of day D. Features use only what is known then: calendar, planned roster, a rain *forecast*, and history at least 24 hours old. Actual arrivals, actual absences and actual rain on day D are never used. `tests/test_features.py` proves this by scrambling all data from day D onward and checking that day D's features do not change.
 
-Chronological split: train 2024-01-29 to 2025-06-30, validation to 2025-09-30 (hyper-parameters, alert cutoffs), test Oct-Dec 2025 (scored once after refitting on train+validation).
+Chronological split (the whole 2026 calendar year): train 2026-01-29 to 2026-07-31 (the first 28 days are lag warm-up), validation 2026-08-01 to 2026-09-30 (hyper-parameters, alert cutoffs), test 2026-10-01 to 2026-12-31 (scored once after refitting on train+validation).
 
 ## Results (test period, synthetic data)
 | | Baseline (same hour last week) | Ridge | Gradient boosting |
 |---|---|---|---|
-| Demand MAE (patients/hour) | 5.29 | 3.84 | **3.46** |
-| Wait MAE (minutes) | 12.97 | 10.20 | **9.03** |
-| High-wait alert F1 (wait >= 60 min) | 0.15 | **0.43** | 0.36 |
+| Demand MAE (patients/hour) | 5.10 | 3.95 | **3.56** |
+| Wait MAE (minutes) | 15.24 | 14.62 | **12.20** |
+| High-wait alert F1 (wait >= 60 min) | 0.18 | 0.39 | **0.44** |
 
 Things the numbers also say:
-* Gradient boosting wins on error, but **Ridge is better at the alert task** (F1 0.43 vs 0.36). With 82 high-wait hours in the test set, that gap is small and noisy.
-* The 80% bands contain the truth 74% (demand) and 72.5% (wait) of the time, so they are a little **too narrow**.
-* The biggest misses are queue "snowballs" (e.g. 29 Dec 2025, the Monday after the Christmas closure, with real waits of 210-240 min against ~60-75 predicted). The simulator's backlog dynamics are nonlinear and the models under-predict extreme days.
-* The test window excludes winter, the simulated demand peak.
+* With only one year of data the waiting-time model is noticeably weaker than with two (12.2 min error versus 9.0 in my earlier two-year run). Ridge is a mixed bag: its alerts catch 97% of long waits but raise three false alarms for every real one (precision 0.24), while gradient boosting is more balanced (precision 0.44, recall 0.43).
+* The 80% bands contain the truth 71% (demand) and 74% (wait) of the time, so they are **too narrow**.
+* The model leans on last week's wait at the same hour. A one-off queue last week gets carried forward (e.g. 14 Dec 2026, CLN-02: predicted 115-137 min, actual 10-42), and a brand-new queue blow-up is missed (19 Oct 2026, CLN-02: actual about 205 min, predicted about 117).
+* The test window (Oct-Dec) excludes the simulated winter demand peak, and December is never seen in training, so the month effect is extrapolated.
 
 Full tables, subgroup errors and failure cases: [`reports/evaluation_report.md`](reports/evaluation_report.md).
 
@@ -58,16 +58,16 @@ Full tables, subgroup errors and failure cases: [`reports/evaluation_report.md`]
 |---|---|
 | `GET /health` | liveness |
 | `GET /api/meta` | clinics, date range, alert cutoff, evaluation summary, disclaimer |
-| `GET /api/forecast?clinic_id=CLN-01&date=2025-12-15&planned_staff=6` | hourly forecast with bands and alert flags; `planned_staff` is optional (what-if) |
-| `GET /api/staffing?clinic_id=CLN-01&date=2025-12-15` | predicted worst-hour wait for rosters of 1-12 nurses |
+| `GET /api/forecast?clinic_id=CLN-01&date=2026-12-14&planned_staff=6` | hourly forecast with bands and alert flags; `planned_staff` is optional (what-if) |
+| `GET /api/staffing?clinic_id=CLN-01&date=2026-12-14` | predicted worst-hour wait for rosters of 1-12 nurses |
 
 Dates in the training or validation period are flagged `in-sample`. Forecasts reach one day past the latest record. Interactive docs at `/docs`.
 
 ## Design decisions worth explaining in an interview
 * **Why ML and not rules?** Demand depends on interacting calendar effects (weekday x hour x holiday rebound x month start x season) that are awkward to hand-code; but the baseline is kept so the model must earn its place.
 * **Staffing what-if.** The wait model is constrained to be non-increasing in planned staff. In the simulator rosters vary independently of demand, so the effect is identifiable. With real data rosters respond to demand, the effect would be confounded, and the what-if must not be read as causal.
-* **Alert cutoffs are tuned on validation, not test.** The upper-bound rule (90% bound >= 60 min) trades precision for recall (0.56 vs 0.33).
-* **Monitoring.** `python -m clinicflow.monitoring` computes PSI of recent inputs against the training period. On this data it flags rain as a major shift; that is seasonal (December vs a reference period with dry months), not a fault, which is exactly why a drift flag needs a human to interpret it.
+* **Alert cutoffs are tuned on validation, not test.** The upper-bound rule (90% bound >= 60 min) trades precision for recall (recall 0.80 vs 0.43, precision 0.21 vs 0.44).
+* **Monitoring.** `python -m clinicflow.monitoring` computes PSI of recent inputs against the training period. On this data it flags rain as a major shift; that is seasonal (December's rainy season against a reference period that includes the dry winter), not a fault, which is exactly why a drift flag needs a human to interpret it.
 
 ## Known limitations and next steps
 * All effects come from the simulator I wrote; accuracy on real clinics is unknown.

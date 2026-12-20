@@ -63,7 +63,7 @@ def test_health_and_meta(client):
 
 
 def test_forecast_shape_and_ordering(client):
-    r = client.get("/api/forecast", params={"clinic_id": "CLN-01", "date": "2025-12-15"})
+    r = client.get("/api/forecast", params={"clinic_id": "CLN-01", "date": "2026-12-14"})
     assert r.status_code == 200
     body = r.json()
     assert body["is_open_day"] and len(body["hours"]) == len(C.OPEN_HOURS)
@@ -74,20 +74,20 @@ def test_forecast_shape_and_ordering(client):
 
 
 def test_future_and_closed_days(client):
-    r = client.get("/api/forecast", params={"clinic_id": "CLN-02", "date": "2026-01-01"}).json()
+    r = client.get("/api/forecast", params={"clinic_id": "CLN-02", "date": "2027-01-01"}).json()
     assert r["is_open_day"] is False and r["hours"] == []  # public holiday
-    assert client.get("/api/staffing", params={"clinic_id": "CLN-02", "date": "2026-01-01"}).json()["scenarios"] == []
+    assert client.get("/api/staffing", params={"clinic_id": "CLN-02", "date": "2027-01-01"}).json()["scenarios"] == []
 
 
 def test_validation_errors(client):
-    assert client.get("/api/forecast", params={"clinic_id": "NOPE", "date": "2025-12-15"}).status_code == 400
-    assert client.get("/api/forecast", params={"clinic_id": "CLN-01", "date": "2027-01-01"}).status_code == 400
+    assert client.get("/api/forecast", params={"clinic_id": "NOPE", "date": "2026-12-14"}).status_code == 400
+    assert client.get("/api/forecast", params={"clinic_id": "CLN-01", "date": "2027-02-01"}).status_code == 400
     assert client.get("/api/forecast", params={"clinic_id": "CLN-01", "date": "bad"}).status_code == 422
-    assert client.get("/api/forecast", params={"clinic_id": "CLN-01", "date": "2025-12-15", "planned_staff": 0}).status_code == 422
+    assert client.get("/api/forecast", params={"clinic_id": "CLN-01", "date": "2026-12-14", "planned_staff": 0}).status_code == 422
 
 
 def test_more_staff_never_raises_predicted_wait(client):
-    waits = [client.get("/api/forecast", params={"clinic_id": "CLN-01", "date": "2025-12-15", "planned_staff": s})
+    waits = [client.get("/api/forecast", params={"clinic_id": "CLN-01", "date": "2026-12-14", "planned_staff": s})
              .json()["summary"]["max_predicted_wait_min"] for s in (4, 6, 8, 10)]
     assert waits == sorted(waits, reverse=True)
 
@@ -101,3 +101,11 @@ def test_psi():
     a = rng.normal(0, 1, 5000)
     assert population_stability_index(a, rng.normal(0, 1, 5000)) < 0.1
     assert population_stability_index(a, rng.normal(2, 1, 5000)) > 0.25
+
+
+def test_roster_override_changes_wait_but_not_demand(client):
+    a = client.get("/api/forecast", params={"clinic_id": "CLN-01", "date": "2026-12-14"}).json()
+    b = client.get("/api/forecast", params={"clinic_id": "CLN-01", "date": "2026-12-14", "planned_staff": 3}).json()
+    assert [h["predicted_arrivals"] for h in a["hours"]] == [h["predicted_arrivals"] for h in b["hours"]]
+    assert all(h["planned_staff"] == 3 for h in b["hours"])
+    assert b["summary"]["max_predicted_wait_min"] >= a["summary"]["max_predicted_wait_min"]

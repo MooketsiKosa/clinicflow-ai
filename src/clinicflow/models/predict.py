@@ -67,18 +67,23 @@ class Forecaster:
         f = self.frame
         return f[(f["clinic_id"] == clinic_id) & (f["date"] == day) & (f["is_open"] == 1)].copy()
 
-    def _predict(self, rows: pd.DataFrame) -> pd.DataFrame:
+    def _predict(self, rows: pd.DataFrame, staff_override: int | None = None) -> pd.DataFrame:
+        """Demand always uses the planned roster; only waiting time responds to a roster override
+        (changing the roster must not change how many patients walk in)."""
         X = rows[FEATURES]
+        Xw = X.assign(planned_staff=int(staff_override)) if staff_override is not None else X
         out = rows[["hour", "planned_staff"]].copy()
+        if staff_override is not None:
+            out["planned_staff"] = int(staff_override)
         d, w = self.models["demand"], self.models["wait"]
         dp = np.clip(d["point"].predict(X), 0, None)
-        wp = np.clip(w["point"].predict(X), 0, None)
+        wp = np.clip(w["point"].predict(Xw), 0, None)
         out["predicted_arrivals"] = dp
         out["arrivals_p10"] = np.minimum(np.clip(d["q10"].predict(X), 0, None), dp)
         out["arrivals_p90"] = np.maximum(np.clip(d["q90"].predict(X), 0, None), dp)
         out["predicted_wait_min"] = wp
-        out["wait_p10"] = np.minimum(np.clip(w["q10"].predict(X), 0, None), wp)
-        out["wait_p90"] = np.maximum(np.clip(w["q90"].predict(X), 0, None), wp)
+        out["wait_p10"] = np.minimum(np.clip(w["q10"].predict(Xw), 0, None), wp)
+        out["wait_p90"] = np.maximum(np.clip(w["q90"].predict(Xw), 0, None), wp)
         out["high_wait_alert"] = wp >= self.alert_cutoff
         out["high_wait_risk"] = out["wait_p90"] >= C.HIGH_WAIT_MINUTES
         out["actual_arrivals"] = rows["arrivals"].to_numpy()
@@ -89,11 +94,9 @@ class Forecaster:
     def forecast(self, clinic_id: str, day: pd.Timestamp, planned_staff: int | None = None) -> dict:
         day = pd.Timestamp(day).normalize()
         rows = self._day_rows(clinic_id, day)
-        if planned_staff is not None:
-            rows["planned_staff"] = int(planned_staff)
         hours = []
         if not rows.empty:
-            for rec in self._predict(rows).to_dict("records"):
+            for rec in self._predict(rows, planned_staff).to_dict("records"):
                 hours.append({k: (None if isinstance(v, float) and np.isnan(v) else
                                   (round(float(v), 1) if isinstance(v, (float, np.floating)) else
                                    (bool(v) if isinstance(v, (bool, np.bool_)) else int(v))))
@@ -126,17 +129,19 @@ class Forecaster:
         day = pd.Timestamp(day).normalize()
         base = self._day_rows(clinic_id, day)
         table = []
-        for staff in range(1, MAX_STAFF_SCENARIO + 1):
-            rows = base.copy()
-            rows["planned_staff"] = staff
-            if rows.empty:
-                break
-            p = self._predict(rows)
-            table.append({
-                "planned_staff": staff,
-                "max_predicted_wait_min": round(float(p["predicted_wait_min"].max()), 1),
-                "alert_hours": int(p["high_wait_alert"].sum()),
-            })
+        if not base.empty:
+            # One batched prediction for every roster size, using only the wait point model.
+            sizes = list(range(1, MAX_STAFF_SCENARIO + 1))
+            stacked = pd.concat([base.assign(planned_staff=s) for s in sizes], ignore_index=True)
+            wait = np.clip(self.models["wait"]["point"].predict(stacked[FEATURES]), 0, None)
+            stacked = stacked.assign(wait=wait)
+            for staff in sizes:
+                w = stacked.loc[stacked["planned_staff"] == staff, "wait"]
+                table.append({
+                    "planned_staff": staff,
+                    "max_predicted_wait_min": round(float(w.max()), 1),
+                    "alert_hours": int((w >= self.alert_cutoff).sum()),
+                })
         ok = [t for t in table if t["alert_hours"] == 0]
         return {
             "clinic_id": clinic_id, "date": str(day.date()), "scenarios": table,

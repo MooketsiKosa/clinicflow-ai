@@ -1,26 +1,26 @@
 {
   "model_version": "0.1.0",
-  "created_at_utc": "2026-12-18T12:34:00+00:00",
+  "created_at_utc": "2026-12-20T11:46:33+00:00",
   "data_source": "synthetic",
   "seed": 42,
-  "raw_data_sha256": "64dd70bd5a4ac805ceba2f17e39ce52d32cab4a194853ff508657de4fa91bce1",
+  "raw_data_sha256": "ca5b60a10bf2d917fbf79e7b3ff47515afe6724c195d1c4a79bbf979b3212281",
   "periods": {
     "train": [
-      "2024-01-29",
-      "2025-06-30"
+      "2026-01-29",
+      "2026-07-31"
     ],
     "validation": [
-      "2025-07-01",
-      "2025-09-30"
+      "2026-08-01",
+      "2026-09-30"
     ],
     "test": [
-      "2025-10-01",
-      "2025-12-31"
+      "2026-10-01",
+      "2026-12-31"
     ],
     "rows": {
-      "train": 9531,
-      "validation": 1755,
-      "test": 1701
+      "train": 3429,
+      "validation": 1107,
+      "test": 1728
     }
   },
   "features": [
@@ -46,13 +46,13 @@
   ],
   "hyperparameters": {
     "demand": {
-      "learning_rate": 0.1,
+      "learning_rate": 0.05,
       "max_depth": 4,
-      "max_iter": 200
+      "max_iter": 300
     },
     "wait": {
       "learning_rate": 0.05,
-      "max_depth": 6,
+      "max_depth": 4,
       "max_iter": 300
     }
   },
@@ -64,7 +64,7 @@
           "max_depth": 4,
           "max_iter": 300
         },
-        "val_mae": 3.9645667509765867
+        "val_mae": 4.580560645561344
       },
       {
         "params": {
@@ -72,7 +72,7 @@
           "max_depth": 6,
           "max_iter": 300
         },
-        "val_mae": 3.980422431632519
+        "val_mae": 4.737868688913798
       },
       {
         "params": {
@@ -80,7 +80,7 @@
           "max_depth": 4,
           "max_iter": 200
         },
-        "val_mae": 3.953265953614528
+        "val_mae": 4.647262414717626
       }
     ],
     "wait": [
@@ -90,7 +90,7 @@
           "max_depth": 4,
           "max_iter": 300
         },
-        "val_mae": 14.74784321666533
+        "val_mae": 22.85720781298057
       },
       {
         "params": {
@@ -98,7 +98,7 @@
           "max_depth": 6,
           "max_iter": 300
         },
-        "val_mae": 14.260175602674899
+        "val_mae": 23.38806262938635
       },
       {
         "params": {
@@ -106,12 +106,12 @@
           "max_depth": 4,
           "max_iter": 200
         },
-        "val_mae": 14.577324492673027
+        "val_mae": 23.245844639678143
       }
     ]
   },
   "high_wait_minutes": 60.0,
-  "alert_cutoff_minutes": 45.0,
+  "alert_cutoff_minutes": 60.0,
   "wait_monotonic_constraint": {
     "planned_staff": "non-increasing"
   },

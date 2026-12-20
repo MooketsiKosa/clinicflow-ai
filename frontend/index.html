@@ -3,198 +3,507 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>ClinicFlow AI</title>
 <style>
   :root {
-    --paper: #E9EEEC; --sheet: #FAFBFA; --ink: #14313A; --muted: #5B6E73;
-    --line: #C9D4D1; --blue: #2F6F8F; --amber: #C98A00; --red: #B42318;
-    --ok: #DCEBE4; --warn: #F6E3B4; --bad: #F2C4BF;
+    --bg: #F5F7F8;
+    --surface: #FFFFFF;
+    --ink: #0F1D23;
+    --muted: #66767E;
+    --line: #E2E8EB;
+    --accent: #14796B;
+    --accent-soft: #CFE8E3;
+    --amber: #C98F0A;
+    --amber-soft: #F8EBC8;
+    --red: #D1453B;
+    --red-soft: #F8DAD6;
+    --radius-lg: 16px;
+    --radius-md: 10px;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --paper: #0F1E22; --sheet: #162A30; --ink: #E4EEEC; --muted: #93A8AC;
-            --line: #2C444A; --blue: #6FB2D2; --amber: #E3B341; --red: #F0766B;
-            --ok: #1F3D35; --warn: #4A3D17; --bad: #5A2622; }
+    :root {
+      --bg: #0C1519;
+      --surface: #131F25;
+      --ink: #E8F0F2;
+      --muted: #8BA0A8;
+      --line: #25373E;
+      --accent: #4FC3B0;
+      --accent-soft: #1D4540;
+      --amber: #E5B84A;
+      --amber-soft: #463A18;
+      --red: #F0776C;
+      --red-soft: #4F2A27;
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink);
-         font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
-  a, button, select, input { font: inherit; color: inherit; }
-  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-  .banner { background: var(--ink); color: var(--paper); padding: 8px 20px; font-size: 13px; }
-  .shell { display: grid; grid-template-columns: 280px 1fr; gap: 24px; max-width: 1180px;
-           margin: 0 auto; padding: 24px 20px 48px; }
-  h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: -0.01em; }
-  h2 { font-size: 16px; margin: 0 0 8px; }
-  .sub { color: var(--muted); margin: 0 0 20px; }
-  .rail { align-self: start; background: var(--sheet); border: 1px solid var(--line); padding: 18px; border-radius: 4px; }
-  label { display: block; font-weight: 600; margin: 14px 0 4px; }
-  select, input[type=date] { width: 100%; padding: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 3px; }
-  .stepper { display: flex; align-items: center; gap: 8px; }
-  .stepper button { width: 36px; height: 36px; border: 1px solid var(--line); background: var(--paper); border-radius: 3px; cursor: pointer; font-size: 18px; }
-  .stepper output { min-width: 3ch; text-align: center; font-size: 20px; font-weight: 700; }
-  .link { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: var(--blue); }
-  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 13px; background: var(--warn); }
-  .badge.ok { background: var(--ok); }
-  .panel { background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; padding: 18px; margin-bottom: 20px; }
-  .head { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: baseline; margin-bottom: 12px; }
-  .head strong { font-size: 24px; }
-  .strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(54px, 1fr); gap: 4px; overflow-x: auto; padding-bottom: 4px; }
-  .col { display: flex; flex-direction: column; align-items: center; min-width: 54px; }
-  .col svg { width: 100%; height: 150px; }
-  .hr { font-weight: 600; margin-top: 4px; }
-  .wait { width: 100%; text-align: center; padding: 6px 0; margin-top: 6px; border-radius: 3px; font-weight: 700; }
-  .wait small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
-  .wait.ok { background: var(--ok); } .wait.warn { background: var(--warn); } .wait.bad { background: var(--bad); }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin-top: 12px; }
-  .sw { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
-  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
-  tr.pick td { font-weight: 700; background: var(--ok); }
-  #msg { color: var(--red); min-height: 1.4em; }
-  @media (max-width: 820px) { .shell { grid-template-columns: 1fr; } }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 56px; }
+
+  /* header */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; letter-spacing: -0.01em; }
+  .brand svg { width: 28px; height: 28px; }
+  .pill { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; background: var(--surface); }
+
+  /* controls */
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+  .field { display: flex; align-items: center; gap: 8px; }
+  .field > span { color: var(--muted); font-size: 14px; }
+  select, input[type=date] {
+    height: 40px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-md); min-width: 0;
+  }
+  select { max-width: 100%; }
+  .seg { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); height: 40px; overflow: hidden; }
+  .seg button { width: 38px; height: 100%; border: 0; background: transparent; cursor: pointer; font-size: 18px; line-height: 1; }
+  .seg button:hover:not(:disabled) { background: var(--bg); }
+  .seg button:disabled { color: var(--muted); opacity: .45; cursor: default; }
+  .seg output { min-width: 38px; text-align: center; font-weight: 650; }
+  .date-field { display: flex; align-items: center; gap: 6px; }
+  .date-field .seg button { font-size: 20px; }
+
+  /* hero sentence */
+  .hero { padding: 34px 0 22px; }
+  .hero h1 { margin: 0; font-size: clamp(24px, 3.6vw, 34px); line-height: 1.22; letter-spacing: -0.022em; font-weight: 650; max-width: 28em; text-wrap: pretty; }
+  .hero h1 .soft { color: var(--muted); font-weight: 500; }
+  .meta { margin: 14px 0 0; color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+  .meta .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; background: var(--accent); }
+  .meta .dot.warn { background: var(--amber); }
+  .link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  #msg { color: var(--red); margin: 10px 0 0; min-height: 0; }
+
+  /* chart */
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px 18px 14px; }
+  .scroll { overflow-x: auto; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .chart text { font-family: inherit; }
+  .slot { outline: none; cursor: default; }
+  .slot .hl { fill: var(--accent); opacity: 0; }
+  .slot:hover .hl { opacity: .07; }
+  .slot:focus .hl { opacity: .12; }
+  #tip {
+    position: absolute; top: 4px; transform: translateX(-50%); pointer-events: none; z-index: 2;
+    background: var(--ink); color: var(--bg); border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.45; white-space: nowrap;
+  }
+  #tip b { font-weight: 650; }
+  #tip .row { display: flex; justify-content: space-between; gap: 18px; }
+  #tip .row span:first-child { opacity: .7; }
+  #tip .state { margin-top: 5px; padding-top: 5px; border-top: 1px solid color-mix(in srgb, var(--bg) 25%, transparent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--muted); font-size: 13px; padding: 10px 4px 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .k-bar { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); }
+  .k-range { width: 2px; height: 14px; background: var(--ink); opacity: .55; }
+  .k-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+  .k-ring { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); }
+  .k-line { width: 16px; height: 0; border-top: 2px solid var(--accent); }
+  .k-dash { width: 16px; height: 0; border-top: 2px dashed var(--red); }
+  .k-band { width: 14px; height: 10px; border-radius: 2px; background: var(--accent-soft); }
+
+  /* lower sections */
+  .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; margin-top: 44px; }
+  h2 { font-size: 16px; font-weight: 650; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; max-width: 46ch; }
+  .rrows { display: flex; flex-direction: column; gap: 4px; }
+  .rrow {
+    display: grid; grid-template-columns: 96px 1fr 150px; align-items: center; gap: 12px; text-align: left;
+    width: 100%; padding: 7px 10px; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; cursor: pointer;
+  }
+  .rrow:hover { background: var(--surface); }
+  .rrow[aria-pressed="true"] { background: var(--surface); border-color: var(--line); }
+  .rrow .name { font-weight: 500; white-space: nowrap; }
+  .rrow .name small { display: block; font-weight: 500; font-size: 12px; color: var(--accent); line-height: 1.25; white-space: normal; }
+  .rrow[aria-pressed="true"] .name { font-weight: 650; }
+  .track { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+  .rrow.bad .track i { background: var(--red); }
+  .rrow .val { color: var(--muted); font-size: 14px; text-align: right; white-space: nowrap; }
+  .rrow .val b { color: var(--ink); font-weight: 650; }
+  .note { color: var(--muted); font-size: 13px; margin: 14px 0 0; max-width: 60ch; }
+
+  .metric { margin-bottom: 20px; }
+  .metric .mt { font-weight: 500; margin-bottom: 6px; }
+  .mrow { display: grid; grid-template-columns: 130px 1fr 44px; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); padding: 2px 0; }
+  .mrow b { color: var(--ink); font-weight: 650; text-align: right; }
+  .mrow.base .track i { background: var(--muted); opacity: .5; }
+
+  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; max-width: 70ch; }
+
+  @media (max-width: 820px) {
+    .grid { grid-template-columns: 1fr; gap: 34px; }
+    .rrow { grid-template-columns: 96px 1fr 130px; }
+    .hero { padding-top: 26px; }
+  }
+  @media (max-width: 520px) {
+    .field { width: 100%; }
+    .field select { flex: 1; }
+    .mrow { grid-template-columns: 104px 1fr 40px; }
+    .rrow { grid-template-columns: 84px 1fr; gap: 2px 10px; }
+    .rrow .val { grid-column: 2; text-align: left; }
+  }
 </style>
 </head>
 <body>
-<div class="banner" id="disclaimer">Synthetic data. Planning aid only, not a triage or diagnostic tool.</div>
-<div class="shell">
-  <aside class="rail">
-    <h1>ClinicFlow AI</h1>
-    <p class="sub">Tomorrow's demand and waiting times, by hour.</p>
-    <label for="clinic">Clinic</label>
-    <select id="clinic"></select>
-    <label for="date">Date</label>
-    <input type="date" id="date">
-    <p class="hint" id="range"></p>
-    <label id="staff-label">Nurses on the roster</label>
-    <div class="stepper" role="group" aria-labelledby="staff-label">
-      <button id="minus" aria-label="Fewer nurses">−</button>
-      <output id="staff" aria-live="polite">–</output>
-      <button id="plus" aria-label="More nurses">+</button>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="var(--accent)"/><path d="M5 15h4l2.5-6 4 11 2.5-5H23" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ClinicFlow
     </div>
-    <p class="hint">Change the roster to see how predicted waits respond. <button class="link" id="reset">Use planned roster</button></p>
+    <span class="pill" id="pill">Synthetic data</span>
+  </header>
+
+  <div class="controls">
+    <label class="field"><span>Clinic</span><select id="clinic"></select></label>
+    <div class="date-field">
+      <div class="seg"><button id="prev" aria-label="Previous day">&#8249;</button></div>
+      <input type="date" id="date" aria-label="Date">
+      <div class="seg"><button id="next" aria-label="Next day">&#8250;</button></div>
+    </div>
+    <div class="field">
+      <span id="staff-label">Nurses</span>
+      <div class="seg" role="group" aria-labelledby="staff-label">
+        <button id="minus" aria-label="Fewer nurses">&minus;</button>
+        <output id="staff" aria-live="polite">&ndash;</output>
+        <button id="plus" aria-label="More nurses">+</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="hero" aria-live="polite">
+    <h1 id="headline">Loading forecast&hellip;</h1>
+    <p class="meta">
+      <span id="when"></span>
+      <span id="split"></span>
+      <span id="roster"></span>
+    </p>
     <p id="msg" role="alert"></p>
-  </aside>
+  </section>
 
-  <main>
-    <section class="panel" aria-live="polite">
-      <div class="head">
-        <div><strong id="total">–</strong> patients expected</div>
-        <div>Busiest hour: <strong id="peak" style="font-size:18px">–</strong></div>
-        <div>Longest predicted wait: <strong id="maxwait" style="font-size:18px">–</strong></div>
-        <span class="badge" id="split"></span>
-      </div>
-      <div class="strip" id="strip"></div>
-      <div class="legend">
-        <span><span class="sw" style="background:var(--blue)"></span>Expected arrivals</span>
-        <span><span class="sw" style="background:var(--line)"></span>Likely range (80%)</span>
-        <span><span class="sw" style="background:var(--ink)"></span>Actual, when known</span>
-        <span><span class="sw" style="background:var(--bad)"></span>Wait at or above alert level</span>
-        <span><span class="sw" style="background:var(--warn)"></span>Could reach 60 min</span>
-      </div>
-    </section>
+  <section class="panel" aria-label="Hourly forecast">
+    <div class="scroll"><div class="chart" id="chart"></div></div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="k-bar"></i>Expected patients</span>
+      <span><i class="k-range"></i>Likely range</span>
+      <span><i class="k-dot"></i>Actual patients</span>
+      <span><i class="k-line"></i>Expected wait</span>
+      <span><i class="k-band"></i>Likely wait range</span>
+      <span><i class="k-ring"></i>Actual wait</span>
+      <span><i class="k-dash"></i>60 minutes</span>
+    </div>
+    <table class="sr-only" id="sr"></table>
+  </section>
 
-    <section class="panel">
-      <h2>Roster options for this day</h2>
-      <p class="hint" id="staffing-note"></p>
-      <table id="scen"><thead><tr><th>Nurses</th><th>Longest predicted wait</th><th>Hours at alert level</th></tr></thead><tbody></tbody></table>
+  <div class="grid">
+    <section>
+      <h2>Try a different roster</h2>
+      <p class="sub">Predicted longest wait of the day for each roster size. Select a row to apply it.</p>
+      <div class="rrows" id="rrows"></div>
+      <p class="note" id="rnote"></p>
     </section>
+    <section>
+      <h2>How reliable is this?</h2>
+      <p class="sub">Typical miss on days the model never saw, compared with simply repeating last week.</p>
+      <div id="eval"></div>
+    </section>
+  </div>
 
-    <section class="panel">
-      <h2>How well does it work?</h2>
-      <p id="eval" class="hint">Loading…</p>
-    </section>
-  </main>
+  <footer id="disclaimer">Synthetic data and operational planning only.</footer>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-const state = { meta: null, base: null, staff: null };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtH = (h) => String(h).padStart(2, '0') + ':00';
+const state = { meta: null, staff: null, base: null, token: 0, hours: [], closed: false, scenKey: null, scenPromise: null };
 
 async function api(path, params) {
   const url = new URL(path, location.origin);
   Object.entries(params || {}).forEach(([k, v]) => v != null && url.searchParams.set(k, v));
   const r = await fetch(url);
-  const body = await r.json();
-  if (!r.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Request failed. Check the clinic and date.');
+  let body = null;
+  try { body = await r.json(); } catch (e) { /* non-JSON error */ }
+  if (!r.ok) throw new Error(body && typeof body.detail === 'string' ? body.detail : 'Something went wrong. Check the clinic and date.');
   return body;
 }
 
-function drawHour(h, maxA) {
-  const W = 54, H = 150, pad = 6, base = H - 4, scale = (base - pad) / maxA;
-  const y = (v) => base - v * scale;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${h.hour}:00 expected ${h.predicted_arrivals} patients, range ${h.arrivals_p10} to ${h.arrivals_p90}">`;
-  s += `<rect x="8" y="${y(h.arrivals_p90)}" width="38" height="${Math.max(2, (h.arrivals_p90 - h.arrivals_p10) * scale)}" fill="var(--line)"/>`;
-  s += `<rect x="14" y="${y(h.predicted_arrivals)}" width="26" height="${h.predicted_arrivals * scale}" fill="var(--blue)"/>`;
-  if (h.actual_arrivals != null) s += `<line x1="8" x2="46" y1="${y(h.actual_arrivals)}" y2="${y(h.actual_arrivals)}" stroke="var(--ink)" stroke-width="2.5"/>`;
-  s += `<text x="27" y="${Math.max(11, y(h.arrivals_p90) - 3)}" text-anchor="middle" font-size="11" fill="var(--ink)">${Math.round(h.predicted_arrivals)}</text></svg>`;
-  return s;
-}
-
-function render(f) {
-  const strip = $('strip');
-  strip.innerHTML = '';
-  if (!f.is_open_day) {
-    strip.innerHTML = '<p class="hint">The clinic is closed on this date (weekend or public holiday). Pick a weekday.</p>';
-    ['total', 'peak', 'maxwait'].forEach((i) => ($(i).textContent = '–'));
-  } else {
-    const maxA = Math.max(...f.hours.map((h) => h.arrivals_p90), 1);
-    f.hours.forEach((h) => {
-      const cls = h.high_wait_alert ? 'bad' : h.high_wait_risk ? 'warn' : 'ok';
-      const col = document.createElement('div');
-      col.className = 'col';
-      col.innerHTML = drawHour(h, maxA) + `<div class="hr">${String(h.hour).padStart(2, '0')}:00</div>` +
-        `<div class="wait ${cls}">${Math.round(h.predicted_wait_min)} min<small>${Math.round(h.wait_p10)}–${Math.round(h.wait_p90)}</small></div>`;
-      strip.appendChild(col);
-    });
-    $('total').textContent = Math.round(f.summary.total_predicted_arrivals);
-    $('peak').textContent = String(f.summary.peak_hour).padStart(2, '0') + ':00';
-    $('maxwait').textContent = Math.round(f.summary.max_predicted_wait_min) + ' min';
+/* ---------- text helpers ---------- */
+function ranges(hours) {
+  const hs = [...hours].sort((a, b) => a - b);
+  const out = [];
+  let start = hs[0], prev = hs[0];
+  for (let i = 1; i <= hs.length; i++) {
+    if (hs[i] === prev + 1) { prev = hs[i]; continue; }
+    out.push(fmtH(start) + '–' + fmtH(prev + 1));
+    start = prev = hs[i];
   }
-  const insample = f.evaluation_split === 'train' || f.evaluation_split === 'validation';
-  const b = $('split');
-  b.className = 'badge' + (insample ? '' : ' ok');
-  b.textContent = insample ? 'Model has seen this date, so accuracy looks better than it is'
-    : f.evaluation_split === 'test' ? 'Held-out date, not used for training' : 'Forecast for a future date';
+  return out.join(' and ');
+}
+function longDate(iso) {
+  return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+function shiftDate(iso, days) {
+  const d = new Date(iso + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function headline(f) {
+  if (!f.is_open_day) return ['The clinic is closed on this day.', 'Weekends and public holidays have no forecast. Pick a weekday.'];
+  const total = Math.round(f.summary.total_predicted_arrivals);
+  const alerts = f.hours.filter((h) => h.high_wait_alert).map((h) => h.hour);
+  const risks = f.hours.filter((h) => !h.high_wait_alert && h.high_wait_risk).map((h) => h.hour);
+  const first = `About ${total} patients expected, busiest around ${fmtH(f.summary.peak_hour)}.`;
+  let second;
+  if (alerts.length) second = `Long waits are likely at ${ranges(alerts)}.`;
+  else if (risks.length) second = `No alerts, but waits could pass 60 minutes at ${ranges(risks)}.`;
+  else second = 'No long waits expected.';
+  return [first, second];
+}
+const statusOf = (h) => (h.high_wait_alert ? 'alert' : h.high_wait_risk ? 'risk' : 'ok');
+const statusText = { alert: 'Long wait expected', risk: 'Could pass 60 minutes', ok: 'Looks fine' };
+
+/* ---------- chart ---------- */
+let W = 800;
+const PL = 46, PR = 14, A_TOP = 34, A_H = 170, B_TOP = 282, B_H = 130, AX_Y = 440, H = 458;
+let narrow = false;
+
+function niceMax(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const steps = p >= 10 ? [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] : [1, 2, 3, 4, 5, 6, 8, 10]; // keep gridlines whole numbers
+  for (const m of steps) if (v <= m * p) return m * p;
+  return 10 * p;
+}
+// Axis maximum that makes four whole-number gridlines.
+const axisMax = (v) => niceMax(v / 4) * 4;
+const num = (n) => Math.round(n * 10) / 10;
+
+function drawChart(hours) {
+  narrow = $('chart').parentElement.clientWidth < 560;
+  W = narrow ? 400 : 800;
+  const n = hours.length;
+  const slot = (W - PL - PR) / n;
+  const cx = (i) => PL + slot * (i + 0.5);
+  const maxA = axisMax(Math.max(...hours.map((h) => Math.max(h.arrivals_p90, h.actual_arrivals ?? 0)), 5) * 1.05);
+  const maxB = axisMax(Math.max(...hours.map((h) => Math.max(h.wait_p90, h.actual_wait_min ?? 0)), 75) * 1.02);
+  const yA = (v) => A_TOP + A_H - (v / maxA) * A_H;
+  const yB = (v) => B_TOP + B_H - (v / maxB) * B_H;
+  const bw = Math.min(46, slot * 0.52);
+
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hourly forecast of patients and waiting time. Details are in the table below the chart.">`;
+  s += `<text x="${PL}" y="16" font-size="13" font-weight="600" fill="var(--ink)">Patients per hour</text>`;
+  s += `<text x="${PL}" y="264" font-size="13" font-weight="600" fill="var(--ink)">Average wait in minutes</text>`;
+
+  for (let t = 0; t <= 4; t++) {
+    const va = (maxA / 4) * t, vb = (maxB / 4) * t;
+    s += `<line x1="${PL}" x2="${W - PR}" y1="${yA(va)}" y2="${yA(va)}" stroke="var(--line)"/>`;
+    s += `<text x="${PL - 8}" y="${yA(va) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(va)}</text>`;
+    s += `<line x1="${PL}" x2="${W - PR}" y1="${yB(vb)}" y2="${yB(vb)}" stroke="var(--line)"/>`;
+    s += `<text x="${PL - 8}" y="${yB(vb) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(vb)}</text>`;
+  }
+
+  // patients
+  hours.forEach((h, i) => {
+    const x = cx(i);
+    s += `<rect x="${x - bw / 2}" y="${yA(h.predicted_arrivals)}" width="${bw}" height="${A_TOP + A_H - yA(h.predicted_arrivals)}" rx="3" fill="var(--accent)"/>`;
+    s += `<line x1="${x}" x2="${x}" y1="${yA(h.arrivals_p10)}" y2="${yA(h.arrivals_p90)}" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1.6"/>`;
+    s += `<line x1="${x - 5}" x2="${x + 5}" y1="${yA(h.arrivals_p90)}" y2="${yA(h.arrivals_p90)}" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1.6"/>`;
+    s += `<line x1="${x - 5}" x2="${x + 5}" y1="${yA(h.arrivals_p10)}" y2="${yA(h.arrivals_p10)}" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1.6"/>`;
+    if (h.actual_arrivals != null) s += `<circle cx="${x}" cy="${yA(h.actual_arrivals)}" r="4.5" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>`;
+  });
+
+  // waits
+  const upper = hours.map((h, i) => `${cx(i)},${yB(h.wait_p90)}`);
+  const lower = hours.map((h, i) => `${cx(i)},${yB(h.wait_p10)}`).reverse();
+  s += `<polygon points="${upper.concat(lower).join(' ')}" fill="var(--accent-soft)" opacity=".9"/>`;
+  s += `<line x1="${PL}" x2="${W - PR}" y1="${yB(60)}" y2="${yB(60)}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 5" stroke-opacity=".8"/>`;
+  s += `<text x="${W - PR}" y="${yB(60) - 6}" text-anchor="end" font-size="11" fill="var(--red)">60 min</text>`;
+  s += `<polyline points="${hours.map((h, i) => `${cx(i)},${yB(h.predicted_wait_min)}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>`;
+  const color = { alert: 'var(--red)', risk: 'var(--amber)', ok: 'var(--accent)' };
+  hours.forEach((h, i) => {
+    s += `<circle cx="${cx(i)}" cy="${yB(h.predicted_wait_min)}" r="5" fill="${color[statusOf(h)]}" stroke="var(--surface)" stroke-width="2"/>`;
+    if (h.actual_wait_min != null) s += `<circle cx="${cx(i)}" cy="${yB(h.actual_wait_min)}" r="4" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+    s += `<text x="${cx(i)}" y="${AX_Y}" text-anchor="middle" font-size="12" fill="var(--muted)">${narrow ? String(h.hour).padStart(2, '0') : fmtH(h.hour)}</text>`;
+  });
+
+  // hover/focus targets last so they sit on top
+  hours.forEach((h, i) => {
+    s += `<g class="slot" tabindex="0" data-i="${i}" aria-label="${fmtH(h.hour)}: about ${Math.round(h.predicted_arrivals)} patients, wait about ${Math.round(h.predicted_wait_min)} minutes. ${statusText[statusOf(h)]}.">`;
+    s += `<rect class="hl" x="${PL + slot * i}" y="${A_TOP - 8}" width="${slot}" height="${B_TOP + B_H - A_TOP + 16}" rx="8"/>`;
+    s += `<rect x="${PL + slot * i}" y="${A_TOP - 8}" width="${slot}" height="${B_TOP + B_H - A_TOP + 16}" fill="transparent"/></g>`;
+  });
+  s += '</svg><div id="tip" hidden></div>';
+
+  const box = $('chart');
+  box.innerHTML = s;
+  const tip = $('tip');
+  box.querySelectorAll('.slot').forEach((g) => {
+    const i = +g.dataset.i;
+    const show = () => {
+      const h = hours[i];
+      const st = statusOf(h);
+      let t = `<b>${fmtH(h.hour)}</b>`;
+      t += `<div class="row"><span>Patients</span><span>${Math.round(h.predicted_arrivals)} (${Math.round(h.arrivals_p10)}–${Math.round(h.arrivals_p90)})</span></div>`;
+      if (h.actual_arrivals != null) t += `<div class="row"><span>Actual patients</span><span>${h.actual_arrivals}</span></div>`;
+      t += `<div class="row"><span>Wait</span><span>${Math.round(h.predicted_wait_min)} min (${Math.round(h.wait_p10)}–${Math.round(h.wait_p90)})</span></div>`;
+      if (h.actual_wait_min != null) t += `<div class="row"><span>Actual wait</span><span>${Math.round(h.actual_wait_min)} min</span></div>`;
+      t += `<div class="state">${statusText[st]}</div>`;
+      tip.innerHTML = t;
+      tip.style.left = Math.min(86, Math.max(14, (cx(i) / W) * 100)) + '%';
+      tip.hidden = false;
+    };
+    g.addEventListener('mouseenter', show);
+    g.addEventListener('focus', show);
+    g.addEventListener('mouseleave', () => (tip.hidden = true));
+    g.addEventListener('blur', () => (tip.hidden = true));
+  });
 }
 
+function drawTable(hours) {
+  $('sr').innerHTML = '<caption>Hourly forecast</caption><thead><tr><th>Hour</th><th>Expected patients</th><th>Likely range</th><th>Expected wait (min)</th><th>Likely wait range</th><th>Status</th></tr></thead><tbody>' +
+    hours.map((h) => `<tr><td>${fmtH(h.hour)}</td><td>${Math.round(h.predicted_arrivals)}</td><td>${Math.round(h.arrivals_p10)} to ${Math.round(h.arrivals_p90)}</td><td>${Math.round(h.predicted_wait_min)}</td><td>${Math.round(h.wait_p10)} to ${Math.round(h.wait_p90)}</td><td>${statusText[statusOf(h)]}</td></tr>`).join('') + '</tbody>';
+}
+
+/* ---------- render ---------- */
+function render(f, s) {
+  state.closed = !f.is_open_day;
+  state.hours = f.hours;
+  const [a, b] = headline(f);
+  $('headline').innerHTML = `${esc(a)} <span class="soft">${esc(b)}</span>`;
+  $('when').textContent = longDate(f.date);
+
+  const inSample = f.evaluation_split === 'train' || f.evaluation_split === 'validation';
+  const sp = $('split');
+  if (state.closed) sp.textContent = '';
+  else if (inSample) sp.innerHTML = '<span class="dot warn"></span>The model trained on this day, so it will look more accurate than it is.';
+  else if (f.evaluation_split === 'test') sp.innerHTML = '<span class="dot"></span>Held out from training.';
+  else sp.innerHTML = '<span class="dot"></span>Future day, so no actual figures yet.';
+
+  const roster = $('roster');
+  roster.innerHTML = '';
+  if (!state.closed && state.base != null) {
+    if (state.staff !== state.base) {
+      roster.innerHTML = `Showing ${state.staff} nurses instead of the planned ${state.base}. <button class="link" id="resetStaff">Use planned roster</button>`;
+      $('resetStaff').onclick = () => { state.staff = null; load(); };
+    } else roster.textContent = `Planned roster: ${state.base} nurses.`;
+  }
+
+  $('staff').textContent = state.closed ? '–' : state.staff;
+  $('minus').disabled = state.closed || state.staff <= 1;
+  $('plus').disabled = state.closed || state.staff >= 20;
+
+  if (state.closed) {
+    $('chart').innerHTML = '<p class="note" style="padding:40px 8px;text-align:center">Nothing to show. Use the arrows beside the date to move to a weekday.</p>';
+    $('sr').innerHTML = '';
+  } else {
+    drawChart(f.hours);
+    drawTable(f.hours);
+  }
+
+  // roster options
+  const rows = $('rrows');
+  if (!s.scenarios.length) {
+    rows.innerHTML = '';
+    $('rnote').textContent = 'Roster options appear on days the clinic is open.';
+  } else {
+    const maxW = Math.max(60, ...s.scenarios.map((r) => r.max_predicted_wait_min));
+    rows.innerHTML = s.scenarios.map((r) => {
+      const pick = r.planned_staff === s.smallest_roster_without_alerts;
+      const label = r.alert_hours > 0 ? `${r.alert_hours} alert hour${r.alert_hours > 1 ? 's' : ''}` : 'no alerts';
+      return `<button class="rrow ${r.alert_hours > 0 ? 'bad' : ''}" data-staff="${r.planned_staff}" aria-pressed="${r.planned_staff === state.staff}">` +
+        `<span class="name">${r.planned_staff} nurse${r.planned_staff > 1 ? 's' : ''}${pick ? '<small>fewest with no alerts</small>' : ''}</span>` +
+        `<span class="track"><i style="width:${Math.max(4, (r.max_predicted_wait_min / maxW) * 100)}%"></i></span>` +
+        `<span class="val"><b>${Math.round(r.max_predicted_wait_min)} min</b>, ${label}</span></button>`;
+    }).join('');
+    rows.querySelectorAll('.rrow').forEach((b) => (b.onclick = () => { state.staff = +b.dataset.staff; load(); }));
+    $('rnote').textContent = s.smallest_roster_without_alerts == null
+      ? 'No roster up to 12 nurses clears every alert. ' + s.caveat
+      : s.caveat;
+  }
+}
+
+function renderEval(meta) {
+  const e = meta.evaluation_summary;
+  if (!e) { $('eval').innerHTML = '<p class="note">No evaluation report found. Run the pipeline to create one.</p>'; return; }
+  const metric = (title, unit, model, base) => {
+    const mx = Math.max(model, base);
+    return `<div class="metric"><div class="mt">${esc(title)}</div>` +
+      `<div class="mrow"><span>This model</span><span class="track"><i style="width:${(model / mx) * 100}%"></i></span><b>${model.toFixed(1)}</b></div>` +
+      `<div class="mrow base"><span>Same hour last week</span><span class="track"><i style="width:${(base / mx) * 100}%"></i></span><b>${base.toFixed(1)}</b></div>` +
+      `<div class="note" style="margin-top:2px">${esc(unit)}</div></div>`;
+  };
+  $('eval').innerHTML =
+    metric('Patients per hour', 'Average miss, in patients', e.demand_mae.model, e.demand_mae.baseline) +
+    metric('Waiting time', 'Average miss, in minutes', e.wait_mae_min.model, e.wait_mae_min.baseline) +
+    `<p class="note">The likely wait range held the real value ${Math.round(e.wait_80_interval_coverage * 100)}% of the time (the aim is 80%), so treat the range as a little optimistic. All figures come from simulated clinics.</p>`;
+}
+
+/* ---------- load ---------- */
 async function load() {
+  const my = ++state.token;
   $('msg').textContent = '';
   const clinic = $('clinic').value, date = $('date').value;
+  if (!clinic || !date) return;
   try {
-    const f = await api('/api/forecast', { clinic_id: clinic, date, planned_staff: state.staff });
-    if (state.staff == null && f.hours.length) { state.base = f.hours[0].planned_staff; state.staff = state.base; }
-    $('staff').textContent = state.staff ?? '–';
-    render(f);
-    const s = await api('/api/staffing', { clinic_id: clinic, date });
-    const tb = document.querySelector('#scen tbody');
-    tb.innerHTML = s.scenarios.map((r) =>
-      `<tr class="${r.planned_staff === s.smallest_roster_without_alerts ? 'pick' : ''}"><td>${r.planned_staff}</td><td>${Math.round(r.max_predicted_wait_min)} min</td><td>${r.alert_hours}</td></tr>`).join('');
-    $('staffing-note').textContent = s.scenarios.length
-      ? (s.smallest_roster_without_alerts ? `Smallest roster with no alert hours: ${s.smallest_roster_without_alerts} nurses (highlighted). ` : 'No roster up to 12 nurses clears every alert. ') + s.caveat
-      : 'No roster options: the clinic is closed on this date.';
-  } catch (e) { $('msg').textContent = e.message; }
+    // Roster options do not depend on the chosen roster, so fetch them once per clinic and date.
+    const key = clinic + '|' + date;
+    if (state.scenKey !== key) { state.scenKey = key; state.scenPromise = api('/api/staffing', { clinic_id: clinic, date }); }
+    const [f, s] = await Promise.all([
+      api('/api/forecast', { clinic_id: clinic, date, planned_staff: state.staff }),
+      state.scenPromise,
+    ]);
+    if (my !== state.token) return;
+    if (f.hours.length) {
+      if (state.staff == null) { state.base = f.hours[0].planned_staff; state.staff = state.base; }
+    } else { state.base = null; state.staff = null; }
+    render(f, s);
+  } catch (e) {
+    if (my !== state.token) return;
+    $('msg').textContent = e.message;
+  }
 }
 
-function resetStaff() { state.staff = null; load(); }
+function changeDay(days) {
+  const d = $('date');
+  const next = shiftDate(d.value, days);
+  if (next < d.min || next > d.max) return;
+  d.value = next; state.staff = null; load();
+}
 
 async function init() {
-  state.meta = await api('/api/meta');
-  const m = state.meta;
+  const m = (state.meta = await api('/api/meta'));
   $('disclaimer').textContent = m.disclaimer;
-  $('clinic').innerHTML = m.clinics.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
-  $('date').min = m.first_date; $('date').max = m.forecastable_until; $('date').value = m.last_date;
-  $('range').textContent = `Available ${m.first_date} to ${m.forecastable_until}. Forecasts need yesterday's data, so one day past the latest record is the furthest ahead.`;
-  const e = m.evaluation_summary;
-  $('eval').textContent = e
-    ? `On held-out test dates the model's hourly demand error averages ${e.demand_mae.model.toFixed(1)} patients versus ${e.demand_mae.baseline.toFixed(1)} for "same hour last week", and its waiting-time error averages ${e.wait_mae_min.model.toFixed(1)} minutes versus ${e.wait_mae_min.baseline.toFixed(1)}. The 80% ranges contain the actual value ${(e.wait_80_interval_coverage * 100).toFixed(0)}% of the time for waits. These numbers come from simulated data only.`
-    : 'No evaluation report found. Run the pipeline to create one.';
-  $('clinic').onchange = resetStaff; $('date').onchange = resetStaff; $('reset').onclick = resetStaff;
-  $('minus').onclick = () => { if ((state.staff ?? 1) > 1) { state.staff -= 1; load(); } };
-  $('plus').onclick = () => { if ((state.staff ?? 0) < 20) { state.staff += 1; load(); } };
+  $('clinic').innerHTML = m.clinics.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  const d = $('date');
+  d.min = m.first_date; d.max = m.forecastable_until; d.value = m.last_date;
+  renderEval(m);
+  $('clinic').onchange = () => { state.staff = null; load(); };
+  d.onchange = () => { state.staff = null; load(); };
+  $('prev').onclick = () => changeDay(-1);
+  $('next').onclick = () => changeDay(1);
+  $('minus').onclick = () => { if (state.staff > 1) { state.staff -= 1; load(); } };
+  $('plus').onclick = () => { if (state.staff < 20) { state.staff += 1; load(); } };
   load();
 }
-init().catch((e) => ($('msg').textContent = 'Could not reach the service: ' + e.message));
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (state.closed || !state.hours.length) return;
+    const nowNarrow = $('chart').parentElement.clientWidth < 560;
+    if (nowNarrow !== narrow) drawChart(state.hours);
+  }, 150);
+});
+init().catch((e) => { $('headline').textContent = 'Could not reach the service.'; $('msg').textContent = e.message; });
 </script>
 </body>
 </html>

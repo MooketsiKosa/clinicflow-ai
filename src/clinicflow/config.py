@@ -23,11 +23,11 @@ MODEL_VERSION = "0.1.0"
 SEED = 42
 
 # ---------------------------------------------------------------- data window
-DATA_START = "2024-01-01"
-DATA_END = "2025-12-31"
+DATA_START = "2026-01-01"
+DATA_END = "2026-12-31"
 WARMUP_DAYS = 28  # first days lack lag history; excluded from training/eval
-TRAIN_END = "2025-06-30"  # train: up to here
-VAL_END = "2025-09-30"  # validation: TRAIN_END < d <= VAL_END; test: after
+TRAIN_END = "2026-07-31"  # train: up to here
+VAL_END = "2026-09-30"  # validation: TRAIN_END < d <= VAL_END; test: after
 
 # ------------------------------------------------------------ clinic simulation
 OPEN_HOURS = tuple(range(7, 16))  # 07:00-15:59 on open days
@@ -50,6 +50,7 @@ _HOLIDAYS = """
 2025-08-09 2025-09-24 2025-12-16 2025-12-25 2025-12-26
 2026-01-01 2026-04-03 2026-04-06 2026-04-27 2026-05-01 2026-06-16
 2026-08-10 2026-09-24 2026-12-16 2026-12-25
+2027-01-01
 """.split()
 PUBLIC_HOLIDAYS: frozenset[date] = frozenset(date.fromisoformat(d) for d in _HOLIDAYS)
 
