@@ -1,11 +1,15 @@
 # ClinicFlow AI
 
+![CI](https://github.com/MooketsiKosa/clinicflow-ai/actions/workflows/ci.yml/badge.svg)
+
 Day-ahead forecasts of **patient arrivals** and **average waiting time** for each open hour of a clinic day, with an uncertainty band, high-wait alerts and a "what if we roster more nurses?" view.
 
 > **Synthetic data only.** Three fictional clinics, simulated visits. This is an operational-planning prototype, not a triage or diagnostic tool, and nothing here shows that it reduces real waiting times. See [`model_card.md`](model_card.md).
 
+![ClinicFlow dashboard: expected patients per hour, expected waiting time, likely ranges and a roster stepper](docs/dashboard.png)
+
 ## The problem
-Public clinics in South Africa often face long queues, and rosters are set before anyone knows how busy tomorrow will be. A manager needs to know *which hours* are likely to overload the clinic and whether a different roster would help. This project is a decision-support prototype for that question.
+Busy clinics can build long queues when demand and staffing don't line up, and rosters are set before anyone knows how busy tomorrow will be. A manager needs to know *which hours* are likely to overload the clinic and whether a different roster would help. This project is a decision-support prototype for that question.
 
 ## What it does
 | Piece | Where |
@@ -22,16 +26,28 @@ Public clinics in South Africa often face long queues, and rosters are set befor
 | Docker, Compose, CI | `Dockerfile`, `deployment/`, `.github/workflows/ci.yml` |
 
 ## Quick start
-```bash
-python -m venv .venv && source .venv/bin/activate
+**Windows (Command Prompt)**
+```
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
-export PYTHONPATH=src            # Windows PowerShell: $env:PYTHONPATH="src"
-
+set PYTHONPATH=src
+python -m clinicflow.pipeline
+python -m pytest -q
+uvicorn api.main:app --reload
+```
+**macOS / Linux**
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+export PYTHONPATH=src
 python -m clinicflow.pipeline    # generate data -> validate -> features -> train -> evaluate
 python -m pytest -q              # 21 tests
 uvicorn api.main:app --reload    # open http://127.0.0.1:8000
 ```
-Docker: `docker compose -f deployment/docker-compose.yml up --build` (the image generates data and trains at build time). *The Dockerfile and Compose file were written but not built in the authoring environment, so test them once locally.*
+The pipeline takes about a minute and writes the data, models and `reports/`. Run it before starting the server. Each new terminal needs the environment activated and `PYTHONPATH` set again.
+
+Docker: `docker compose -f deployment/docker-compose.yml up --build` (the image generates data and trains at build time). *The Dockerfile and Compose file have not been built or tested yet.*
 
 ## Forecasting setup
 At the end of day D-1, predict every open hour of day D. Features use only what is known then: calendar, planned roster, a rain *forecast*, and history at least 24 hours old. Actual arrivals, actual absences and actual rain on day D are never used. `tests/test_features.py` proves this by scrambling all data from day D onward and checking that day D's features do not change.
@@ -46,7 +62,7 @@ Chronological split (the whole 2026 calendar year): train 2026-01-29 to 2026-07-
 | High-wait alert F1 (wait >= 60 min) | 0.18 | 0.39 | **0.44** |
 
 Things the numbers also say:
-* With only one year of data the waiting-time model is noticeably weaker than with two (12.2 min error versus 9.0 in my earlier two-year run). Ridge is a mixed bag: its alerts catch 97% of long waits but raise three false alarms for every real one (precision 0.24), while gradient boosting is more balanced (precision 0.44, recall 0.43).
+* One year of data is thin for learning seasonal and holiday effects, and the waiting-time model is the weaker of the two. Ridge is a mixed bag: its alerts catch 97% of long waits but raise three false alarms for every real one (precision 0.24), while gradient boosting is more balanced (precision 0.44, recall 0.43).
 * The 80% bands contain the truth 71% (demand) and 74% (wait) of the time, so they are **too narrow**.
 * The model leans on last week's wait at the same hour. A one-off queue last week gets carried forward (e.g. 14 Dec 2026, CLN-02: predicted 115-137 min, actual 10-42), and a brand-new queue blow-up is missed (19 Oct 2026, CLN-02: actual about 205 min, predicted about 117).
 * The test window (Oct-Dec) excludes the simulated winter demand peak, and December is never seen in training, so the month effect is extrapolated.
@@ -71,5 +87,5 @@ Dates in the training or validation period are flagged `in-sample`. Forecasts re
 
 ## Known limitations and next steps
 * All effects come from the simulator I wrote; accuracy on real clinics is unknown.
-* Data is stored in CSV. The roadmap's PostgreSQL storage, MLflow tracking and cloud deployment are not implemented (hyper-parameter trials are logged in `models/artifacts/metadata.json`).
+* Data is stored in CSV. PostgreSQL storage, MLflow tracking and cloud deployment are not implemented (hyper-parameter trials are logged in `models/artifacts/metadata.json`).
 * Next: a pilot with de-identified aggregate counts from a data partner under POPIA governance, queue-theory features for extreme days, conformal calibration of the bands, and holiday data from an official source instead of the hard-coded list.
